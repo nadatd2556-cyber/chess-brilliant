@@ -1,0 +1,36 @@
+
+name: Build Chess Brilliant APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unzip project
+        run: unzip -o chess_brilliant_android_project.zip
+
+      - name: Build APK
+        run: |
+          cd chess_brilliant_android
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-brilliant-apk
+          path: chess_brilliant_android/app/build/outputs/apk/debug/app-debug.apk
